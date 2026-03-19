@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calculator UI Assignment</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, Helvetica, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: linear-gradient(135deg, #0f172a, #1e293b 55%, #0f766e);
+      color: #e5eefc;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 980px;
+      display: grid;
+      grid-template-columns: 420px minmax(280px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .calculator,
+    .history-panel {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.28);
+      backdrop-filter: blur(10px);
+    }
+
+    .calculator {
+      border-radius: 28px;
+      padding: 22px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .title-wrap h1 {
+      font-size: 1.4rem;
+      margin-bottom: 4px;
+      color: #f8fafc;
+    }
+
+    .title-wrap p {
+      font-size: 0.9rem;
+      color: #94a3b8;
+    }
+
+    .status-chip {
+      background: rgba(20, 184, 166, 0.16);
+      color: #99f6e4;
+      border: 1px solid rgba(45, 212, 191, 0.25);
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .display-card {
+      background: linear-gradient(180deg, rgba(30, 41, 59, 0.95), rgba(15, 23, 42, 0.95));
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 24px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .display-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 12px;
+    }
+
+    .display-label {
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+
+    .mini-clear {
+      border: none;
+      background: rgba(239, 68, 68, 0.14);
+      color: #fca5a5;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .input-direct {
+      width: 100%;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.04);
+      color: #fff;
+      border-radius: 16px;
+      padding: 14px 16px;
+      font-size: 1.15rem;
+      text-align: right;
+      outline: none;
+      margin-bottom: 14px;
+    }
+
+    .input-direct::placeholder {
+      color: #64748b;
+    }
+
+    .expression {
+      min-height: 24px;
+      text-align: right;
+      color: #94a3b8;
+      font-size: 1rem;
+      margin-bottom: 10px;
+      word-break: break-word;
+    }
+
+    .result {
+      text-align: right;
+      font-size: 3.3rem;
+      line-height: 1;
+      font-weight: 300;
+      color: #f8fafc;
+      min-height: 56px;
+      word-break: break-word;
+    }
+
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    button {
+      border: none;
+      border-radius: 18px;
+      min-height: 68px;
+      font-size: 1.45rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, filter 0.12s ease, box-shadow 0.12s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    button:hover {
+      filter: brightness(1.05);
+      box-shadow: 0 10px 18px rgba(0, 0, 0, 0.18);
+    }
+
+    button:active {
+      transform: scale(0.97);
+    }
+
+    .number-btn {
+      background: #1e293b;
+      color: #f8fafc;
+    }
+
+    .utility-btn {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .operator {
+      background: #0891b2;
+      color: white;
+    }
+
+    .equals {
+      background: #0f766e;
+      color: white;
+    }
+
+    .wide-zero {
+      grid-column: span 2;
+    }
+
+    .history-panel {
+      border-radius: 28px;
+      padding: 22px;
+      min-height: 100%;
+    }
+
+    .history-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .history-top h2 {
+      font-size: 1.3rem;
+      color: #f8fafc;
+    }
+
+    .history-top p {
+      color: #94a3b8;
+      font-size: 0.9rem;
+      margin-top: 4px;
+    }
+
+    .history-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .small-action {
+      min-height: auto;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      background: #1e293b;
+      color: #f8fafc;
+      width: auto;
+    }
+
+    .history-stats {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .stat-card span {
+      display: block;
+      font-size: 0.82rem;
+      color: #94a3b8;
+      margin-bottom: 8px;
+    }
+
+    .stat-card strong {
+      font-size: 1.4rem;
+      color: #f8fafc;
+      font-weight: 700;
+    }
+
+    .history-list-wrap {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      border-radius: 20px;
+      padding: 8px 16px;
+    }
+
+    #historyList {
+      list-style: none;
+      max-height: 430px;
+      overflow-y: auto;
+    }
+
+    #historyList li {
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      color: #dbeafe;
+      line-height: 1.5;
+      font-size: 0.98rem;
+    }
+
+    #historyList li:last-child {
+      border-bottom: none;
+    }
+
+    .note {
+      margin-top: 16px;
+      font-size: 0.88rem;
+      color: #94a3b8;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+      }
+
+      .history-panel {
+        min-height: auto;
+      }
+    }
+
+    @media (max-width: 520px) {
+      body {
+        padding: 14px;
+      }
+
+      .calculator,
+      .history-panel {
+        padding: 16px;
+        border-radius: 22px;
+      }
+
+      .result {
+        font-size: 2.65rem;
+      }
+
+      button {
+        min-height: 60px;
+        font-size: 1.2rem;
+        border-radius: 16px;
+      }
+
+      .history-stats {
+        grid-template-columns: 1fr;
+      }
+
+      .history-top {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <section class="calculator">
+      <div class="top-bar">
+        <div class="title-wrap">
+          <h1>Smart Calculator</h1>
+          <p>Type numbers or use the keypad</p>
+        </div>
+        <div class="status-chip">History Enabled</div>
+      </div>
+
+      <div class="display-card">
+        <div class="display-top">
+          <span class="display-label">Current Entry</span>
+          <button class="mini-clear" onclick="clearAll()">Reset</button>
+        </div>
+
+        <input
+          type="text"
+          id="directInput"
+          class="input-direct"
+          placeholder="Enter a number"
+          inputmode="decimal"
+          oninput="handleDirectInput()"
+          onkeydown="handleKeyboardInput(event)"
+        />
+
+        <div class="expression" id="expression">Tap buttons or type a number</div>
+        <div class="result" id="result"></div>
+      </div>
+
+      <div class="buttons">
+        <button class="utility-btn" onclick="backspaceValue()">⌫</button>
+        <button class="utility-btn" onclick="clearAll()">AC</button>
+        <button class="operator" onclick="setOperator('/')">÷</button>
+        <button class="operator" onclick="setOperator('*')">×</button>
+
+        <button class="number-btn" onclick="appendNumber('7')">7</button>
+        <button class="number-btn" onclick="appendNumber('8')">8</button>
+        <button class="number-btn" onclick="appendNumber('9')">9</button>
+        <button class="operator" onclick="setOperator('-')">−</button>
+
+        <button class="number-btn" onclick="appendNumber('4')">4</button>
+        <button class="number-btn" onclick="appendNumber('5')">5</button>
+        <button class="number-btn" onclick="appendNumber('6')">6</button>
+        <button class="operator" onclick="setOperator('+')">+</button>
+
+        <button class="number-btn" onclick="appendNumber('1')">1</button>
+        <button class="number-btn" onclick="appendNumber('2')">2</button>
+        <button class="number-btn" onclick="appendNumber('3')">3</button>
+        <button class="equals" onclick="calculateResult()">=</button>
+
+        <button class="number-btn wide-zero" onclick="appendNumber('0')">0</button>
+        <button class="number-btn" onclick="appendDecimal()">.</button>
+      </div>
+    </section>
+
+    <aside class="history-panel">
+      <div class="history-top">
+        <div>
+          <h2>Calculation History</h2>
+          <p>All completed calculations appear here.</p>
+        </div>
+        <div class="history-actions">
+          <button class="small-action" onclick="showHistory()">Refresh</button>
+          <button class="small-action" onclick="clearHistory()">Clear History</button>
+        </div>
+      </div>
+
+      <div class="history-stats">
+        <div class="stat-card">
+          <span>Total calculations</span>
+          <strong id="historyCount">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Latest result</span>
+          <strong id="latestResult">—</strong>
+        </div>
+      </div>
+
+      <div class="history-list-wrap">
+        <ul id="historyList">
+          <li>No calculations yet.</li>
+        </ul>
+      </div>
+
+      <p class="note">
+        Extra features included: clean layout, direct number typing, clickable buttons, live result display, calculation history, and clear history.
+      </p>
+    </aside>
+  </div>
+
+  <script>
+    let currentInput = '';
+    let firstNumber = null;
+    let operator = null;
+    let waitingForSecondNumber = false;
+    let historyLog = [];
+
+    function updateDisplay() {
+      document.getElementById('result').textContent = currentInput === '' ? '' : currentInput;
+      document.getElementById('directInput').value = currentInput === 'Error' ? '' : currentInput;
+
+      if (firstNumber !== null && operator !== null) {
+        const secondPart = waitingForSecondNumber ? '' : currentInput;
+        document.getElementById('expression').textContent = `${firstNumber} ${formatOperator(operator)} ${secondPart}`.trim();
+      } else {
+        document.getElementById('expression').textContent = 'Tap buttons or type a number';
+      }
+    }
+
+    function updateHistoryStats() {
+      document.getElementById('historyCount').textContent = historyLog.length;
+      if (historyLog.length === 0) {
+        document.getElementById('latestResult').textContent = '—';
+        return;
+      }
+
+      const latestEntry = historyLog[historyLog.length - 1];
+      const parts = latestEntry.split('=');
+      document.getElementById('latestResult').textContent = parts.length > 1 ? parts[1].trim() : '—';
+    }
+
+    function formatOperator(op) {
+      if (op === '*') return '×';
+      if (op === '/') return '÷';
+      if (op === '-') return '−';
+      return op;
+    }
+
+    function appendNumber(number) {
+      if (currentInput === 'Error') {
+        currentInput = '';
+      }
+
+      if (waitingForSecondNumber) {
+        currentInput = number;
+        waitingForSecondNumber = false;
+      } else {
+        currentInput = currentInput === '' ? number : currentInput + number;
+      }
+      updateDisplay();
+    }
+
+    function appendDecimal() {
+      if (currentInput === 'Error') {
+        currentInput = '';
+      }
+
+      if (waitingForSecondNumber) {
+        currentInput = '0.';
+        waitingForSecondNumber = false;
+        updateDisplay();
+        return;
+      }
+
+      if (currentInput === '') {
+        currentInput = '0.';
+      } else if (!currentInput.includes('.')) {
+        currentInput += '.';
+      }
+      updateDisplay();
+    }
+
+    function handleDirectInput() {
+      const inputField = document.getElementById('directInput');
+      let cleanValue = inputField.value.replace(/[^0-9.\-]/g, '');
+
+      const startsNegative = cleanValue.startsWith('-');
+      cleanValue = cleanValue.replace(/-/g, '');
+      if (startsNegative) {
+        cleanValue = '-' + cleanValue;
+      }
+
+      const parts = cleanValue.split('.');
+      if (parts.length > 2) {
+        cleanValue = parts.shift() + '.' + parts.join('');
+      }
+
+      inputField.value = cleanValue;
+      currentInput = cleanValue === '-' ? '' : cleanValue;
+
+      if (operator !== null && cleanValue !== '' && cleanValue !== '-') {
+        waitingForSecondNumber = false;
+      }
+
+      updateDisplay();
+    }
+
+    function handleKeyboardInput(event) {
+      const key = event.key;
+
+      if (key === 'Enter' || key === '=') {
+        event.preventDefault();
+        calculateResult();
+        return;
+      }
+
+      if (key === '+') {
+        event.preventDefault();
+        setOperator('+');
+        return;
+      }
+
+      if (key === '-') {
+        const input = document.getElementById('directInput');
+        const cursorAtStart = input.selectionStart === 0 && input.selectionEnd === 0;
+        const allSelected = input.selectionStart === 0 && input.selectionEnd === input.value.length;
+
+        if (waitingForSecondNumber || (!cursorAtStart && !allSelected) || (input.value.includes('-') && !allSelected)) {
+          event.preventDefault();
+          setOperator('-');
+          return;
+        }
+      }
+
+      if (key === '*' || key === 'x' || key === 'X') {
+        event.preventDefault();
+        setOperator('*');
+        return;
+      }
+
+      if (key === '/') {
+        event.preventDefault();
+        setOperator('/');
+        return;
+      }
+
+      if (key === 'Escape') {
+        event.preventDefault();
+        clearAll();
+        return;
+      }
+
+      if (key === 'Backspace' && waitingForSecondNumber) {
+        event.preventDefault();
+        currentInput = '';
+        waitingForSecondNumber = false;
+        updateDisplay();
+      }
+    }
+
+    function clearAll() {
+      currentInput = '';
+      firstNumber = null;
+      operator = null;
+      waitingForSecondNumber = false;
+      document.getElementById('directInput').value = '';
+      document.getElementById('expression').textContent = 'Tap buttons or type a number';
+      updateDisplay();
+    }
+
+    function backspaceValue() {
+      if (currentInput === 'Error') {
+        currentInput = '';
+        updateDisplay();
+        return;
+      }
+
+      if (waitingForSecondNumber) {
+        waitingForSecondNumber = false;
+        currentInput = '';
+        updateDisplay();
+        return;
+      }
+
+      if (currentInput.length > 1) {
+        currentInput = currentInput.slice(0, -1);
+      } else {
+        currentInput = '';
+      }
+      updateDisplay();
+    }
+
+    function setOperator(selectedOperator) {
+      if (currentInput === 'Error') {
+        return;
+      }
+
+      if (currentInput === '' && firstNumber === null) {
+        return;
+      }
+
+      if (operator !== null && !waitingForSecondNumber) {
+        calculateResult();
+      }
+
+      const activeNumber = currentInput === '' ? String(firstNumber ?? '') : currentInput;
+      firstNumber = parseFloat(activeNumber);
+      operator = selectedOperator;
+      waitingForSecondNumber = true;
+      currentInput = '';
+      document.getElementById('directInput').value = '';
+      document.getElementById('expression').textContent = `${firstNumber} ${formatOperator(operator)}`;
+      document.getElementById('result').textContent = '';
+    }
+
+    function calculateResult() {
+      if (operator === null || firstNumber === null || waitingForSecondNumber || currentInput === '') {
+        return;
+      }
+
+      const secondNumber = parseFloat(currentInput);
+      let result;
+
+      switch (operator) {
+        case '+':
+          result = firstNumber + secondNumber;
+          break;
+        case '-':
+          result = firstNumber - secondNumber;
+          break;
+        case '*':
+          result = firstNumber * secondNumber;
+          break;
+        case '/':
+          if (secondNumber === 0) {
+            currentInput = 'Error';
+            document.getElementById('expression').textContent = 'Cannot divide by zero';
+            firstNumber = null;
+            operator = null;
+            waitingForSecondNumber = false;
+            updateDisplay();
+            return;
+          }
+          result = firstNumber / secondNumber;
+          break;
+        default:
+          return;
+      }
+
+      const roundedResult = Number.isInteger(result) ? result : parseFloat(result.toFixed(6));
+      const record = `${firstNumber} ${formatOperator(operator)} ${secondNumber} = ${roundedResult}`;
+      historyLog.push(record);
+
+      currentInput = String(roundedResult);
+      document.getElementById('expression').textContent = record;
+      firstNumber = null;
+      operator = null;
+      waitingForSecondNumber = false;
+      updateDisplay();
+      showHistory();
+    }
+
+    function showHistory() {
+      const historyList = document.getElementById('historyList');
+      historyList.innerHTML = '';
+
+      if (historyLog.length === 0) {
+        historyList.innerHTML = '<li>No calculations yet.</li>';
+        updateHistoryStats();
+        return;
+      }
+
+      historyLog.slice().reverse().forEach((item) => {
+        const li = document.createElement('li');
+        li.textContent = item;
+        historyList.appendChild(li);
+      });
+
+      updateHistoryStats();
+    }
+
+    function clearHistory() {
+      historyLog = [];
+      showHistory();
+    }
+
+    function runSelfTests() {
+      console.assert(formatOperator('*') === '×', 'Operator formatting failed for multiplication');
+      console.assert(formatOperator('/') === '÷', 'Operator formatting failed for division');
+      console.assert(formatOperator('-') === '−', 'Operator formatting failed for subtraction');
+
+      historyLog = [];
+      clearAll();
+      currentInput = '12';
+      setOperator('+');
+      currentInput = '8';
+      waitingForSecondNumber = false;
+      calculateResult();
+      console.assert(currentInput === '20', 'Addition test failed');
+      console.assert(historyLog[0] === '12 + 8 = 20', 'History log test failed');
+
+      clearAll();
+      currentInput = '9';
+      setOperator('/');
+      currentInput = '0';
+      waitingForSecondNumber = false;
+      calculateResult();
+      console.assert(document.getElementById('expression').textContent === 'Cannot divide by zero', 'Division by zero test failed');
+
+      clearAll();
+      currentInput = '45';
+      setOperator('+');
+      const inputField = document.getElementById('directInput');
+      inputField.value = '10';
+      handleDirectInput();
+      console.assert(currentInput === '10', 'Typing second number after operator failed');
+      console.assert(waitingForSecondNumber === false, 'Second number entry should unlock calculation');
+      calculateResult();
+      console.assert(currentInput === '55', 'Equals button calculation after typed input failed');
+
+      clearAll();
+      currentInput = '7';
+      const plusEvent = new KeyboardEvent('keydown', { key: '+' });
+      inputField.dispatchEvent(plusEvent);
+      console.assert(operator === '+', 'Keyboard plus operator test failed');
+
+      clearAll();
+      console.assert(currentInput === '', 'Clear should leave input blank');
+      console.assert(document.getElementById('result').textContent === '', 'Display should be blank after clear');
+
+      clearAll();
+      clearHistory();
+    }
+
+    updateDisplay();
+    showHistory();
+    runSelfTests();
+  </script>
+</body>
+</html>
